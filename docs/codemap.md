@@ -2,6 +2,9 @@
 
 ## Repository Purpose
 
+Auth boundary: JWT verification is offloaded to the API gateway; local setup
+uses M2M client credentials only and never performs a role-user login.
+
 Quarkus runtime for MONITORING fraud decision evaluation and compiled ruleset execution.
 
 Service focus:

@@ -88,4 +88,63 @@ class EvaluationConfigTest {
         // We just verify it returns a boolean without throwing
         assertThat(result).isIn(true, false);
     }
+
+    @Test
+    void isDebugEnabled_reflectsPlainFlagNonProbabilistically() {
+        EvaluationConfig config = new EvaluationConfig();
+
+        config.debugEnabled = false;
+        assertThat(config.isDebugEnabled()).isFalse();
+
+        config.debugEnabled = true;
+        // Even with a 0 sample rate (shouldCaptureDebug() would always say "no"),
+        // isDebugEnabled() must still say "yes" - it does not roll the sample rate at all.
+        config.debugSampleRate = 0;
+        assertThat(config.isDebugEnabled()).isTrue();
+        for (int i = 0; i < 20; i++) {
+            assertThat(config.shouldCaptureDebug()).isFalse();
+        }
+    }
+
+    @Test
+    void shouldSampleDetailedTiming_defaultIsAlwaysOn() {
+        EvaluationConfig config = new EvaluationConfig();
+        // Default (unset) field value is 0; explicitly set to the documented default of 1.
+        config.timingSampleEveryN = 1;
+        for (int i = 0; i < 50; i++) {
+            assertThat(config.shouldSampleDetailedTiming()).isTrue();
+        }
+    }
+
+    @Test
+    void shouldSampleDetailedTiming_zeroMeansNever() {
+        EvaluationConfig config = new EvaluationConfig();
+        config.timingSampleEveryN = 0;
+        for (int i = 0; i < 50; i++) {
+            assertThat(config.shouldSampleDetailedTiming()).isFalse();
+        }
+    }
+
+    @Test
+    void shouldSampleDetailedTiming_negativeMeansNever() {
+        EvaluationConfig config = new EvaluationConfig();
+        config.timingSampleEveryN = -1;
+        assertThat(config.shouldSampleDetailedTiming()).isFalse();
+    }
+
+    @Test
+    void shouldSampleDetailedTiming_nGreaterThanOneSamplesRoughlyOneOfN() {
+        EvaluationConfig config = new EvaluationConfig();
+        config.timingSampleEveryN = 5;
+
+        int sampled = 0;
+        int iterations = 1000;
+        for (int i = 0; i < iterations; i++) {
+            if (config.shouldSampleDetailedTiming()) {
+                sampled++;
+            }
+        }
+
+        assertThat(sampled).isStrictlyBetween(50, 500);
+    }
 }

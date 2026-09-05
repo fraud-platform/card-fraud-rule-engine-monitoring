@@ -13,6 +13,7 @@ This is the canonical instruction file for all coding agents working in `card-fr
 - Secrets: Doppler-only workflows. Do not create or commit `.env` files.
 - Commands: use repository wrappers from `pyproject.toml` or `package.json`; avoid ad-hoc commands.
 - Git hooks: run `git config core.hooksPath .githooks` after clone to enable pre-push guards.
+- Git workflow: work only on local `main`; do not create branches or linked worktrees. Push only `origin/main`. The pre-push guard covers Codex and Claude sessions; agents require `CARD_FRAUD_ALLOW_GIT_PUSH=1` for an explicitly requested push.
 - Docs publishing: keep only curated docs in `docs/01-setup` through `docs/07-reference`, plus `docs/README.md` and `docs/codemap.md`.
 - Docs naming: use lowercase kebab-case for docs files. Exceptions: `README.md`, `codemap.md`, and generated contract files.
 - Never commit docs/planning artifacts named `todo`, `status`, `archive`, or session notes.
@@ -100,6 +101,7 @@ uv run doppler-local
 
 ### Gateway Auth
 - Authentication is enforced at API Gateway; rule engine does not validate tokens on-box.
+- Do not add password-realm logins or role-user credentials to this service. Auth0 setup helpers use M2M client credentials, and the load harness sends no per-request token.
 
 ### Java and E2E tests
 - `uv run test-unit`

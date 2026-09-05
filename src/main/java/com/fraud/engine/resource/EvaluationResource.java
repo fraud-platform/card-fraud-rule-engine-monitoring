@@ -1,5 +1,6 @@
 package com.fraud.engine.resource;
 
+import com.fraud.engine.config.EvaluationConfig;
 import com.fraud.engine.domain.Decision;
 import com.fraud.engine.domain.Ruleset;
 import com.fraud.engine.domain.TransactionContext;
@@ -12,6 +13,7 @@ import com.fraud.engine.resource.dto.*;
 import com.fraud.engine.util.DecisionNormalizer;
 import com.fraud.engine.util.EngineMetrics;
 import com.fraud.engine.util.RulesetKeyResolver;
+import io.smallrye.common.annotation.RunOnVirtualThread;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -53,6 +55,9 @@ public class EvaluationResource {
     @Inject
     EngineMetrics engineMetrics;
 
+    @Inject
+    EvaluationConfig evaluationConfig;
+
     @POST
     @Path("/monitoring")
     @Operation(
@@ -68,6 +73,14 @@ public class EvaluationResource {
             @APIResponse(responseCode = "400", description = "Invalid request"),
             @APIResponse(responseCode = "500", description = "Internal server error")
     })
+    // Runs on a virtual thread instead of the bounded worker pool: MONITORING is ALL-MATCH, so a
+    // single request can make several blocking Redis velocity round-trips (evalshaAndAwait), one
+    // per velocity rule - worse than AUTH's single check. On the pooled worker thread, that would
+    // hold a pool slot (default quarkus.thread-pool.max-threads = 20) for the whole chain of
+    // round-trips, causing requests to queue for the pool under load. On a virtual thread, each
+    // blocking call parks the (cheap, unbounded) virtual thread instead, removing the pool as a
+    // bottleneck while keeping the simple synchronous code.
+    @RunOnVirtualThread
     public Response evaluateMonitoring(
             @RequestBody(
                     description = "Transaction to evaluate",
@@ -96,28 +109,48 @@ public class EvaluationResource {
             String rulesetKey = rulesetKeyResolver.resolve(transaction, RuleEvaluator.EVAL_MONITORING);
 
             String country = transaction != null ? transaction.getCountryCode() : null;
-            long lookupStart = System.nanoTime();
+
+            // Decided ONCE per request (not re-rolled) and passed down to RuleEvaluator so both
+            // this method's own lookup/rule-evaluation instrumentation and the engine's detailed
+            // TimingBreakdown agree on whether this request is sampled.
+            //
+            // Also folds in the non-probabilistic "debug enabled at all" flag (NOT the
+            // per-request shouldCaptureDebug() roll, which lives in RuleEvaluator and would
+            // desync from this decision if re-rolled here): debug capture must always force full
+            // timing, and RuleEvaluator ORs its own debugCapture roll into the final decision
+            // regardless of what we pass it. Folding the plain enabled flag in here (rather than
+            // leaving it to RuleEvaluator alone) keeps this resource's own lookup/eval timing in
+            // sync with the breakdown RuleEvaluator ends up creating. This slightly over-records
+            // lookup/eval timing when debug.sampleRate < 100 while debug mode is on - acceptable
+            // for a diagnostic-only setting.
+            boolean detailedTimingSampled = evaluationConfig != null
+                    && (evaluationConfig.shouldSampleDetailedTiming() || evaluationConfig.isDebugEnabled());
+
+            long lookupStart = detailedTimingSampled ? System.nanoTime() : 0L;
             Ruleset ruleset = rulesetRegistry.getRulesetWithFallback(country, rulesetKey);
-            long lookupEnd = System.nanoTime();
-            double lookupTimeMs = (lookupEnd - lookupStart) / 1_000_000.0;
+            Double lookupTimeMs = null;
+            if (detailedTimingSampled) {
+                long lookupEnd = System.nanoTime();
+                lookupTimeMs = (lookupEnd - lookupStart) / 1_000_000.0;
+            }
 
             if (ruleset != null) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debugf("Using ruleset: %s/v%d", rulesetKey, ruleset.getVersion());
                 }
 
-                Decision decision = ruleEvaluator.evaluate(transaction, ruleset);
+                Decision decision = ruleEvaluator.evaluate(transaction, ruleset, false, detailedTimingSampled);
 
                 com.fraud.engine.domain.TimingBreakdown breakdown = decision.getTimingBreakdown();
-                if (breakdown == null) {
-                    breakdown = new com.fraud.engine.domain.TimingBreakdown();
-                    decision.setTimingBreakdown(breakdown);
-                }
-                breakdown.setRulesetLookupTimeMs(lookupTimeMs);
-                breakdown.setRuleEvaluationTimeMs(decision.getProcessingTimeMs() - lookupTimeMs);
+                if (breakdown != null) {
+                    if (lookupTimeMs != null) {
+                        breakdown.setRulesetLookupTimeMs(lookupTimeMs);
+                        breakdown.setRuleEvaluationTimeMs(decision.getProcessingTimeMs() - lookupTimeMs);
+                    }
 
-                if (decision.getVelocityResults() != null) {
-                    breakdown.setVelocityCheckCount(decision.getVelocityResults().size());
+                    if (decision.getVelocityResults() != null) {
+                        breakdown.setVelocityCheckCount(decision.getVelocityResults().size());
+                    }
                 }
 
                 persistDecisionOutcome(decision);
@@ -129,9 +162,11 @@ public class EvaluationResource {
 
             Decision decision = buildErrorDecision(transaction, rulesetKey);
 
-            com.fraud.engine.domain.TimingBreakdown breakdown = new com.fraud.engine.domain.TimingBreakdown();
-            breakdown.setRulesetLookupTimeMs(lookupTimeMs);
-            decision.setTimingBreakdown(breakdown);
+            if (lookupTimeMs != null) {
+                com.fraud.engine.domain.TimingBreakdown breakdown = new com.fraud.engine.domain.TimingBreakdown();
+                breakdown.setRulesetLookupTimeMs(lookupTimeMs);
+                decision.setTimingBreakdown(breakdown);
+            }
 
             persistDecisionOutcome(decision);
             return Response.ok(decision).build();
