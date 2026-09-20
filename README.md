@@ -49,6 +49,7 @@ Management:
 - `POST /v1/manage/replay/batch`
 - `POST /v1/manage/simulate`
 - `GET /v1/manage/metrics`
+- Prometheus scrape endpoint: `GET /q/metrics`
 
 ## Monitoring SLA
 

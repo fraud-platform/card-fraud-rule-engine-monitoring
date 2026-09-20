@@ -24,7 +24,7 @@ For the full engineering plan (PR1/PR2 breakdown, risks, validation), see:
   - RPS: `~810.9`
   - Locust warning: load-generator CPU exceeded 90%
   - Artifacts:
-    - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
+    - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
     - `docs/04-testing/flight-20260210-1846-postfix.jfr`
 - Latest distributed reruns (master + 2 workers, 2026-02-12):
   - 200 users OFF: `p50 120`, `p95 280`, `p99 460`, `93,067 req`, `0 failures`

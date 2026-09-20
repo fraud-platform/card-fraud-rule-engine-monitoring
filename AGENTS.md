@@ -160,6 +160,7 @@ See `docs/06-operations/slos.md` for the full SLO/SLA policy.
 - `POST /v1/manage/replay/batch`
 - `POST /v1/manage/simulate`
 - `GET /v1/manage/metrics`
+- Prometheus scrape endpoint: `GET /q/metrics`
 
 OpenAPI and UI when running:
 - `http://localhost:8081/openapi`

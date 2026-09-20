@@ -42,7 +42,7 @@ ls -lh target/card-fraud-rule-engine-1.0.0-SNAPSHOT-runner.jar
 
 1. **Start infrastructure:**
    ```bash
-   cd C:\Users\kanna\github\card-fraud-platform
+   cd <workspace-root>/card-fraud-platform
    doppler run -- uv run platform-up
    ```
 
@@ -60,7 +60,7 @@ ls -lh target/card-fraud-rule-engine-1.0.0-SNAPSHOT-runner.jar
 
 
 ```bash
-cd C:\Users\kanna\github\card-fraud-rule-engine
+cd <workspace-root>/card-fraud-rule-engine
 
 doppler run --config local -- \
 java -jar target/card-fraud-rule-engine-1.0.0-SNAPSHOT-runner.jar \
@@ -74,7 +74,7 @@ Listening on: http://0.0.0.0:8081
 
 **Terminal 2 - Run load test:**
 ```bash
-cd C:\Users\kanna\github\card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 
 uv run lt-run \
   --service rule-engine \
@@ -94,7 +94,7 @@ uv run lt-run \
 
 
 ```bash
-cd C:\Users\kanna\github\card-fraud-rule-engine
+cd <workspace-root>/card-fraud-rule-engine
 
 doppler run --config local -- \
 java -jar target/card-fraud-rule-engine-1.0.0-SNAPSHOT-runner.jar \
@@ -107,7 +107,7 @@ Listening on: http://0.0.0.0:8081
 ```
 
 ```bash
-cd C:\Users\kanna\github\card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 
 uv run lt-run \
   --service rule-engine \

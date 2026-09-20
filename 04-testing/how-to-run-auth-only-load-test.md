@@ -50,7 +50,7 @@ class TrafficMix:
 
 Then run:
 ```bash
-cd /c/Users/kanna/github/card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 ```
 
 ### Option 2: Add Environment Variable Support (Proper)

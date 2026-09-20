@@ -27,7 +27,7 @@ This document captures the full, finalized plan and the two implementation PRs:
   - RPS: `~810.9`
   - Locust warning: load generator CPU exceeded 90% during the run
   - Artifacts:
-    - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
+    - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
     - `docs/04-testing/flight-20260210-1846-postfix.jfr`
 - Verdict:
   - **SLA NOT MET** (`P50 < 10 ms`, `P95 < 20 ms` not achieved)
@@ -42,7 +42,7 @@ This document captures the full, finalized plan and the two implementation PRs:
   - Failures: `0`
   - `p50 36 ms`, `p95 64 ms`, `p99 96 ms`, `avg 37.77 ms`, `rps 629.8`
   - Locust warning: load-generator CPU crossed 90%
-  - Artifact: `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/run-summary-20260213-093622.json`
+  - Artifact: `<workspace-root>/card-fraud-e2e-load-testing/html-reports/run-summary-20260213-093622.json`
 - Comparison to current best clean 50-user control:
   - Best clean reference: `lt-dist-nextphase-async-off-poston-u50-20260212-211755` (`p50 21`, `p95 54`, `p99 89`, `rps 1066.61`)
   - Quick validation is slower and lower-throughput.
@@ -59,7 +59,7 @@ This document captures the full, finalized plan and the two implementation PRs:
 - Result:
   - `p50 26 ms`, `p95 69 ms`, `p99 110 ms`, `avg 30.89 ms`, `rps 1147.43`, `134,517 req`, `0 failures`
 - Artifact:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/lt-dist-java25-u50-w3-20260213-114023/locust/rule-engine-distributed_stats.csv`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/lt-dist-java25-u50-w3-20260213-114023/locust/rule-engine-distributed_stats.csv`
 - Comparison vs prior clean distributed reference (`lt-dist-nextphase-async-off-u50-w3-20260212-212939`):
   - Prior: `p50 26`, `p95 71`, `p99 110`, `avg 31.21`, `rps 1093.03`
   - New: `p50 26`, `p95 69`, `p99 110`, `avg 30.89`, `rps 1147.43`
@@ -67,7 +67,7 @@ This document captures the full, finalized plan and the two implementation PRs:
 
 ### Distributed load matrix (master + 2 workers, AUTH-only)
 - Repo:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing`
+  - `<workspace-root>/card-fraud-e2e-load-testing`
 - Latest clean 2026-02-12 results (CSV aggregated rows):
   - Async OFF 200 users:
     - `lt-dist-lazyctx-lazytimestamp-async-off-u200-20260212-055446`
@@ -112,7 +112,7 @@ This document captures the full, finalized plan and the two implementation PRs:
     - Earlier large ON/OFF gaps were strongly influenced by worker CPU-threshold warnings and run-quality variance.
 - Artifacts:
   - Runs:
-    - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/`
+    - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/`
   - JFR ON:
     - `docs/04-testing/flight-20260210-2158-postfix-async-on-200-jfr.jfr`
   - JFR OFF:

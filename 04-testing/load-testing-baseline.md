@@ -218,21 +218,21 @@ Operational interpretation:
   - Avg: `66.65 ms`
   - RPS: `~810.9`
 - Artifacts:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/lt-e99435c13dea/locust/rule-engine_stats.csv`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/run-summary-20260210-184613.json`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/lt-e99435c13dea/locust/rule-engine_stats.csv`
 
 ## 2026-02-11 Distributed AUTH-Only Validation
 
 All runs used Locust distributed mode (`master + 2 workers`) from:
-- `C:/Users/kanna/github/card-fraud-e2e-load-testing`
+- `<workspace-root>/card-fraud-e2e-load-testing`
 
 Per-run artifacts:
-- `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/<run-id>/locust/`
+- `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/<run-id>/locust/`
 
 ## 2026-02-12 Distributed AUTH-Only Validation (latest)
 
 All runs used Locust distributed mode (`master + 2 workers`) from:
-- `C:/Users/kanna/github/card-fraud-e2e-load-testing`
+- `<workspace-root>/card-fraud-e2e-load-testing`
 
 Source-of-truth for metrics:
 - `.../rule-engine-distributed_stats.csv` aggregated row (manual distributed runs can produce incorrect `run-summary-*.json` values)
@@ -253,8 +253,8 @@ Source-of-truth for metrics:
   - RPS: `629.8`
   - Locust warning: load-generator CPU crossed 90%
 - Artifacts:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/run-summary-20260213-093622.json`
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/lt-cd44d547fc9c/locust/rule-engine.html`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/run-summary-20260213-093622.json`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/lt-cd44d547fc9c/locust/rule-engine.html`
 - Comparison to prior best clean 50-user result (`2026-02-12`, OFF control rerun):
   - Prior: `p50 21`, `p95 54`, `p99 89`, `rps 1066.61`
   - Current: `p50 36`, `p95 64`, `p99 96`, `rps 629.8`
@@ -277,7 +277,7 @@ Source-of-truth for metrics:
   - Avg: `30.89 ms`
   - RPS: `1147.43`
 - Artifact:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/lt-dist-java25-u50-w3-20260213-114023/locust/rule-engine-distributed_stats.csv`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/lt-dist-java25-u50-w3-20260213-114023/locust/rule-engine-distributed_stats.csv`
 
 Comparison to prior clean distributed 3-worker reference:
 - Reference run:

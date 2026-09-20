@@ -427,7 +427,7 @@ redpanda:
 ### Step 2: Rebuild and Restart
 
 ```bash
-cd /c/Users/kanna/github/card-fraud-platform
+cd <workspace-root>/card-fraud-platform
 
 # Stop all
 doppler run -- docker compose -f docker-compose.yml -f docker-compose.apps.yml --profile apps down
@@ -467,7 +467,7 @@ docker stats
 # - GC pauses
 # - Redis I/O wait times
 
-cd /c/Users/kanna/github/card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 ```
 
 ### Step 5: Analyze Results
@@ -507,13 +507,13 @@ cd /c/Users/kanna/github/card-fraud-e2e-load-testing
 
 ## Files to Modify
 
-1. `C:\Users\kanna\github\card-fraud-platform\docker-compose.yml`
+1. `<workspace-root>/card-fraud-platform/docker-compose.yml`
    - Add resource limits to Redis, PostgreSQL, MinIO, Redpanda
 
-2. `C:\Users\kanna\github\card-fraud-platform\docker-compose.apps.yml`
+2. `<workspace-root>/card-fraud-platform/docker-compose.apps.yml`
    - Add CPU limits and JAVA_OPTS to rule-engine
 
-3. `C:\Users\kanna\github\card-fraud-rule-engine\src\main\resources\application.yaml`
+3. `<workspace-root>/card-fraud-rule-engine/src/main/resources/application.yaml`
    - Update pool sizes after testing (Redis pool, worker threads)
 
 ---

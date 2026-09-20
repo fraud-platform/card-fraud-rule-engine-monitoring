@@ -18,7 +18,7 @@ This method gives you full control over when to start/stop recording.
 ### Step 1: Start Application WITHOUT JFR
 
 ```bash
-cd /c/Users/kanna/github/card-fraud-rule-engine
+cd <workspace-root>/card-fraud-rule-engine
 
 # Start JAR with standard config
 APP_RULESET_STARTUP_LOAD_ENABLED=true \
@@ -47,10 +47,10 @@ jps -l | grep card-fraud
 jcmd <PID> JFR.start name=loadtest \
   settings=profile \
   duration=180s \
-  filename=/c/Users/kanna/github/card-fraud-rule-engine/jfr-recording.jfr
+  filename=<workspace-root>/card-fraud-rule-engine/jfr-recording.jfr
 
 # Example:
-jcmd 78320 JFR.start name=loadtest settings=profile duration=180s filename=/c/Users/kanna/github/card-fraud-rule-engine/jfr-recording.jfr
+jcmd 78320 JFR.start name=loadtest settings=profile duration=180s filename=<workspace-root>/card-fraud-rule-engine/jfr-recording.jfr
 ```
 
 **Output:**
@@ -58,13 +58,13 @@ jcmd 78320 JFR.start name=loadtest settings=profile duration=180s filename=/c/Us
 78320:
 Started recording 1. The result will be written to:
 
-C:\Users\kanna\github\card-fraud-rule-engine\jfr-recording.jfr
+<workspace-root>/card-fraud-rule-engine/jfr-recording.jfr
 ```
 
 ### Step 4: Run Load Test IMMEDIATELY
 
 ```bash
-cd /c/Users/kanna/github/card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 
 uv run lt-run \
   --service rule-engine \
@@ -81,7 +81,7 @@ If you want to stop recording early and dump results:
 
 ```bash
 # Dump the recording without stopping it
-jcmd <PID> JFR.dump name=loadtest filename=/c/Users/kanna/github/card-fraud-rule-engine/jfr-dump.jfr
+jcmd <PID> JFR.dump name=loadtest filename=<workspace-root>/card-fraud-rule-engine/jfr-dump.jfr
 
 # Or stop the recording and dump
 jcmd <PID> JFR.stop name=loadtest
@@ -91,10 +91,10 @@ jcmd <PID> JFR.stop name=loadtest
 
 ```bash
 # Check file size (should be several MB if it captured traffic)
-ls -lh /c/Users/kanna/github/card-fraud-rule-engine/jfr-recording.jfr
+ls -lh <workspace-root>/card-fraud-rule-engine/jfr-recording.jfr
 
 # View summary
-jfr summary /c/Users/kanna/github/card-fraud-rule-engine/jfr-recording.jfr
+jfr summary <workspace-root>/card-fraud-rule-engine/jfr-recording.jfr
 ```
 
 **Expected Output:**
@@ -279,7 +279,7 @@ jfr print --events jdk.ExecutionSample <file>.jfr \
 
 ```bash
 # 1. Build JAR
-cd /c/Users/kanna/github/card-fraud-rule-engine
+cd <workspace-root>/card-fraud-rule-engine
 doppler run --config local -- mvn package -DskipTests -Dquarkus.package.jar.type=uber-jar
 
 # 2. Start JAR
@@ -295,10 +295,10 @@ echo "PID: $PID"
 
 # 5. Start JFR recording
 jcmd $PID JFR.start name=loadtest settings=profile duration=180s \
-  filename=/c/Users/kanna/github/card-fraud-rule-engine/jfr-$(date +%Y%m%d-%H%M%S).jfr
+  filename=<workspace-root>/card-fraud-rule-engine/jfr-$(date +%Y%m%d-%H%M%S).jfr
 
 # 6. Run load test IMMEDIATELY
-cd /c/Users/kanna/github/card-fraud-e2e-load-testing
+cd <workspace-root>/card-fraud-e2e-load-testing
 uv run lt-run --service rule-engine --users=100 --spawn-rate=10 \
 
 # 7. Wait for load test to finish
@@ -306,10 +306,10 @@ sleep 130
 
 # 8. Dump recording (don't wait for full 180s)
 jcmd $PID JFR.dump name=loadtest \
-  filename=/c/Users/kanna/github/card-fraud-rule-engine/jfr-final-$(date +%Y%m%d-%H%M%S).jfr
+  filename=<workspace-root>/card-fraud-rule-engine/jfr-final-$(date +%Y%m%d-%H%M%S).jfr
 
 # 9. Analyze
-JFR_FILE=$(ls -t /c/Users/kanna/github/card-fraud-rule-engine/jfr-final-*.jfr | head -1)
+JFR_FILE=$(ls -t <workspace-root>/card-fraud-rule-engine/jfr-final-*.jfr | head -1)
 echo "Analyzing: $JFR_FILE"
 
 # Check summary

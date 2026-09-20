@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 
 
 def test() -> None:
     """Run Snyk dependency scan and propagate exit status."""
-    result = subprocess.run(["snyk", "test"])
+    executable = "snyk.cmd" if os.name == "nt" else "snyk"
+    result = subprocess.run([executable, "test"])
     raise SystemExit(result.returncode)

@@ -89,7 +89,7 @@ Date captured: `2026-02-12`
 
 ## Proven Distributed Run Pattern (AUTH-only)
 
-Run from `C:/Users/kanna/github/card-fraud-e2e-load-testing`:
+Run from `<workspace-root>/card-fraud-e2e-load-testing`:
 
 ```powershell
 $users = 200
@@ -137,7 +137,7 @@ try {
 ## Proven Metrics Extraction Snippet
 
 ```powershell
-$csv = "C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/<run-id>/locust/rule-engine-distributed_stats.csv"
+$csv = "<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/<run-id>/locust/rule-engine-distributed_stats.csv"
 $row = Import-Csv $csv | Where-Object { $_.Name -eq "Aggregated" } | Select-Object -First 1
 
 [pscustomobject]@{
@@ -159,7 +159,7 @@ $row = Import-Csv $csv | Where-Object { $_.Name -eq "Aggregated" } | Select-Obje
 3. Save any extracted JFR text (`exec`, `alloc`, `gc`) next to the JFR file.
 4. Record ON vs OFF mode explicitly for each run (`AUTH_ASYNC_DURABILITY_ENABLED`, `OUTBOX_AUTH_PUBLISHER_ENABLED`).
 5. Confirm artifact root path:
-  - `C:/Users/kanna/github/card-fraud-e2e-load-testing/html-reports/runs/`
+  - `<workspace-root>/card-fraud-e2e-load-testing/html-reports/runs/`
 6. Reject runs with worker heartbeat/spawn mismatch for acceptance reporting.
 7. Prefer CSV aggregated metrics over `run-summary-*.json` for manual distributed runs.
 
