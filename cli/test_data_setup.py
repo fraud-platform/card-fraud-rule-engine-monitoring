@@ -54,7 +54,6 @@ def load_rulesets(token: str) -> int:
         },
         json={
             "rulesets": [
-                {"key": "CARD_AUTH", "version": 1, "country": "global"},
                 {"key": "CARD_MONITORING", "version": 1, "country": "global"},
             ]
         },
@@ -63,8 +62,10 @@ def load_rulesets(token: str) -> int:
     response.raise_for_status()
     result = response.json()
     loaded = result.get("loaded", 0)
-    requested = result.get("requested", 0)
+    requested = result["total"]
     print(f"Rulesets loaded: {loaded} / {requested}")
+    if requested == 0 or loaded != requested:
+        raise SystemExit("Publish all compiled test rulesets before running live tests.")
     return loaded
 
 
@@ -78,11 +79,8 @@ def get_registry_status(token: str) -> dict | None:
         )
         response.raise_for_status()
         result = response.json()
-        count = result.get("count", 0)
-        rulesets = result.get("rulesets", [])
+        count = result["totalRulesets"]
         print(f"\nRegistry status: {count} rulesets loaded")
-        for rs in rulesets:
-            print(f"  - {rs['key']} v{rs.get('version', '?')}")
         return result
     except httpx.HTTPError as e:
         print(f"Warning: Could not get registry status: {e}")
@@ -115,13 +113,8 @@ def main():
 
     # Load rulesets
     print("\nLoading rulesets...")
-    loaded = load_rulesets(token)
-
-    if loaded > 0:
-        print("\nTest data setup complete!")
-    else:
-        print("\nWarning: No rulesets were loaded.")
-        print("The engine may be using YAML fallback rulesets.")
+    load_rulesets(token)
+    print("\nTest data setup complete!")
 
     # Show final registry status
     print()

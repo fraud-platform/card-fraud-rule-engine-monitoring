@@ -320,7 +320,7 @@ done
 
 ## References
 
-- [Class Data Sharing (Oracle)](https://docs.oracle.com/en/java/javase/21/vm/class-data-sharing.html)
+- [Java 25 Class Data Sharing (Oracle)](https://docs.oracle.com/en/java/javase/25/vm/class-data-sharing.html)
 - [JIT Compilation (OpenJDK)](https://openjdk.org/projects/code-tools/jc/)
 - [Quarkus CDS Guide](https://quarkus.io/guides/cds)
 

@@ -156,13 +156,10 @@ def test_coverage() -> None:
 
 
 def test_e2e() -> None:
-    """Run E2E tests with JWT auth against running server.
-
-    Requires:
-      1. Server running with JWT enabled: uv run doppler-load-test
-      2. Doppler secrets available (for Auth0 token)
-    """
-    base_url = os.getenv("FRAUD_ENGINE_BASE_URL", "http://localhost:8081")
+    """Run JWT contract tests through the upstream API gateway."""
+    base_url = os.getenv("FRAUD_ENGINE_GATEWAY_BASE_URL")
+    if not base_url:
+        raise SystemExit("Set FRAUD_ENGINE_GATEWAY_BASE_URL to the authenticated gateway.")
     _require_server(base_url)
 
     print("Running E2E tests WITH JWT authentication")
@@ -185,12 +182,7 @@ def test_e2e() -> None:
 
 
 def test_e2e_no_auth() -> None:
-    """Run E2E tests WITHOUT JWT auth against running server.
-
-    Requires:
-      1. Server running in dev mode: uv run doppler-local
-      2. No Auth0 credentials needed
-    """
+    """Run E2E tests directly against the private engine."""
     base_url = os.getenv("FRAUD_ENGINE_BASE_URL", "http://localhost:8081")
     _require_server(base_url)
 

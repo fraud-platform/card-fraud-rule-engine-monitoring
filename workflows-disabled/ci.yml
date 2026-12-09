@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 env:
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '25'
   MAVEN_OPTS: '-Xmx1024m'
 
 jobs:

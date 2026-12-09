@@ -58,8 +58,8 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \
 #
 # GC Options (set JAVA_GC_OPTS env var to override):
 #   G1GC (default):        "-XX:+UseG1GC -XX:+UseStringDeduplication"
-#   ZGC (Java 25+):        "-XX:+UseZGC -XX:+ZGenerational"
-#   Shenandoah (Java 25+): "-XX:+UseShenandoahGC"
+#   ZGC:        "-XX:+UseZGC"
+#   Shenandoah: "-XX:+UseShenandoahGC"
 #
 # CDS Options (set JAVA_CDS_OPTS to enable):
 #   "-XX:SharedArchiveFile=/app/quarkus-app/app-cds.jsa -Xshare:auto"

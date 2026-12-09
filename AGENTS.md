@@ -109,7 +109,8 @@ uv run doppler-local
 - `uv run test-integration`
 - `uv run test-all`
 - `uv run test-coverage`
-- `uv run test-e2e`
+- `uv run test-e2e-no-auth` checks the private engine with compiled test rulesets.
+- `uv run test-e2e` requires `FRAUD_ENGINE_GATEWAY_BASE_URL` for JWT enforcement checks.
 - `uv run test-load`
 
 ### Quality

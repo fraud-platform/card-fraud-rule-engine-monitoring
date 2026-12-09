@@ -1,0 +1,7 @@
+version: v1.25.0
+ignore:
+  SNYK-JAVA-JAKARTAVALIDATION-20936881:
+    - 'io.quarkus:quarkus-hibernate-validator@3.40.2 > org.hibernate.validator:hibernate-validator@9.1.5.Final > jakarta.validation:jakarta.validation-api@3.1.1':
+        reason: 'This advisory requires the Security Manager on Java versions before 24. The engine builds for Java 25 and ships with a Java 25 runtime.'
+        expires: '2027-01-09T00:00:00.000Z'
+patch: {}

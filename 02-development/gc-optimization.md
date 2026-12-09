@@ -2,7 +2,7 @@
 
 **Purpose:** Guide for selecting and configuring the optimal garbage collector for the Card Fraud Rule Engine.
 
-**Last Updated:** 2026-02-02
+**Last Updated:** 2026-12-06
 
 ---
 
@@ -14,11 +14,13 @@ The Card Fraud Rule Engine is a low-latency service where consistent P99 perform
 
 ## GC Options Comparison
 
-| GC | Pause Time | Throughput | Memory Overhead | Best For | Java Version |
-|----|-----------|------------|-----------------|----------|--------------|
-| **G1GC** (default) | 10-100ms | High | Low | General purpose, balanced | 9+ |
-| **ZGC** | <1ms (sub-ms) | Medium | Low | Consistent P99 latency | 17+ (ZGen: 21+) |
-| **Shenandoah** | <1ms (sub-ms) | Medium | Medium | Consistent P99 latency | 12+ |
+All three collectors are available in the Temurin 25 runtime.
+
+| GC | Pause Time | Throughput | Memory Overhead | Best For |
+|----|-----------|------------|-----------------|----------|
+| **G1GC** (default) | 10-100ms | High | Low | General purpose, balanced |
+| **ZGC** | <1ms (sub-ms) | Medium | Low | Consistent P99 latency |
+| **Shenandoah** | <1ms (sub-ms) | Medium | Medium | Consistent P99 latency |
 
 ### Key Metrics for Fraud Detection
 
@@ -61,11 +63,10 @@ JAVA_GC_OPTS="-XX:+UseG1GC -XX:+UseStringDeduplication"
 **Use when:**
 - Consistent P99 latency is critical
 - Heap size > 1GB (ZGC scales better)
-- Running Java 25+
 
 **Configuration:**
 ```bash
-JAVA_GC_OPTS="-XX:+UseZGC -XX:+ZGenerational"
+JAVA_GC_OPTS="-XX:+UseZGC"
 ```
 
 **Trade-offs:**
@@ -120,7 +121,7 @@ services:
   rule-engine:
     image: card-fraud-rule-engine:latest
     environment:
-      - JAVA_GC_OPTS=-XX:+UseZGC -XX:+ZGenerational
+      - JAVA_GC_OPTS=-XX:+UseZGC
     deploy:
       resources:
         limits:
@@ -138,7 +139,7 @@ spec:
     image: card-fraud-rule-engine:latest
     env:
     - name: JAVA_GC_OPTS
-      value: "-XX:+UseZGC -XX:+ZGenerational"
+      value: "-XX:+UseZGC"
     resources:
       limits:
         memory: "1Gi"
@@ -167,10 +168,7 @@ Based on similar workloads (10K TPS, 1GB heap):
 ### Key Metrics to Watch
 
 ```bash
-# Enable GC logging (add to JAVA_OPTS)
--XX:+PrintGC -XX:+PrintGCDetails -XX:+PrintGCTimeStamps
-
-# Or for Java 25+
+# Enable GC logging on Java 25 (add to JAVA_OPTS)
 -Xlog:gc*:file=/logs/gc.log:time,level,tags
 ```
 
@@ -190,12 +188,12 @@ Based on similar workloads (10K TPS, 1GB heap):
 
 1. **Verify Java version:**
    ```bash
-   java -version  # Must be 21+ for ZGenerational
+   java -version  # Verify Java 25
    ```
 
 2. **Update environment variable:**
    ```bash
-   export JAVA_GC_OPTS="-XX:+UseZGC -XX:+ZGenerational"
+   export JAVA_GC_OPTS="-XX:+UseZGC"
    ```
 
 3. **Run with load testing:**
@@ -214,9 +212,7 @@ Based on similar workloads (10K TPS, 1GB heap):
 
 ### ZGC: "VM option 'UseZGC' not available"
 
-**Cause:** Java version too old (< 17 for ZGC, < 21 for ZGenerational)
-
-**Solution:** Upgrade to Java 25+
+Verify that the process uses the configured Temurin 25 runtime with `java -version`.
 
 ### High CPU with ZGC/Shenandoah
 
@@ -241,8 +237,6 @@ Based on similar workloads (10K TPS, 1GB heap):
 | **Large heap (> 2GB)** | ZGC |
 | **Limited CPU** | G1GC |
 | **Memory constrained (< 512MB)** | G1GC |
-| **Java 25+ available** | ZGC (recommended) |
-| **Older Java version** | G1GC or Shenandoah |
 
 ---
 
@@ -250,7 +244,7 @@ Based on similar workloads (10K TPS, 1GB heap):
 
 - [ZGC Documentation](https://openjdk.org/jeps/333)
 - [Shenandoah Documentation](https://wiki.openjdk.org/display/Shenandoah)
-- [G1GC Documentation](https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-garbage-collector.html)
+- [Java 25 Garbage Collection Tuning](https://docs.oracle.com/en/java/javase/25/gctuning/)
 
 ---
 

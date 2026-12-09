@@ -69,8 +69,15 @@ uv run test-smoke
 uv run test-integration
 uv run test-all
 uv run test-coverage
+uv run test-e2e-no-auth
 uv run snyk-test
 ```
+
+Run the direct E2E suite against a private engine loaded with synthetic compiled
+rulesets. Set `FRAUD_ENGINE_BASE_URL` when that engine uses a different port.
+Set `FRAUD_ENGINE_GATEWAY_BASE_URL` to the authenticated test gateway before
+running `uv run test-e2e`. The gateway must forward the suite's evaluation and
+health routes.
 
 ## Security and Secrets
 
